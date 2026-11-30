@@ -30,7 +30,7 @@
 </main><footer class="foot">CINPS Academic Intelligence · Firebase Authentication & Cloud Firestore</footer>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import{getFirestore,doc,getDoc,collection,getDocs,addDoc,setDoc,updateDoc,writeBatch,serverTimestamp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyCf5V7j94aNJ8aD7PVxrhSREW9v1mEL9eY',authDomain:'cinps-core-system.firebaseapp.com',projectId:'cinps-core-system',storageBucket:'cinps-core-system.firebasestorage.app',messagingSenderId:'1026808169095',appId:'1:1026808169095:web:4929f0cbfdde3a9a876e22'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
@@ -47,7 +47,7 @@ function recordTime(o){return timeValue(o.recordDate||o.date)||o.createdAt?.toMi
 function allRecords(){return names.flatMap(n=>(data[n]||[]).map(x=>({...x,_collection:n})))}
 async function read(name){const snap=await getDocs(collection(db,name));return snap.docs.map(d=>({id:d.id,...d.data(),_collection:name}))}
 async function authorize(user){const s=await getDoc(doc(db,'admins',user.uid));if(!s.exists())throw Error('This Google account is not registered as a CINPS administrator.');const a=s.data();if(a.active!==true||!['superAdmin','admin'].includes(a.role))throw Error('This administrator account is inactive or has no valid role.');return a}
-async function login(){const b=$('loginBtn');b.disabled=true;$('loginStatus').textContent='Redirecting to Google sign-in…';try{await signInWithRedirect(auth,provider)}catch(e){$('loginStatus').textContent=`Sign-in failed: ${e.message}`;b.disabled=false}}
+async function login(){const b=$('loginBtn');b.disabled=true;$('loginStatus').textContent='Redirecting to Google sign-in…';try{await signInWithRedirect(auth,provider)}catch(e){console.error('Google redirect initiation failed:',e);$('loginStatus').textContent=`Sign-in failed (${e.code||'auth error'}): ${e.message}`;b.disabled=false}}
 $('loginBtn').addEventListener('click',login);$('themeToggle').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('cinps-theme',t);$('themeToggle').textContent=t==='dark'?'☀ Light mode':'☾ Dark mode'});
 const savedTheme=localStorage.getItem('cinps-theme')||'light';document.documentElement.dataset.theme=savedTheme;$('themeToggle').textContent=savedTheme==='dark'?'☀ Light mode':'☾ Dark mode';
 navMarkup();document.addEventListener('click',e=>{const p=e.target.closest('[data-page]');if(p)go(p.dataset.page);const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
@@ -75,8 +75,64 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');i
 ['studentSearch','instructorSearch'].forEach(id=>$(id).addEventListener('input',()=>renderPeople(id==='studentSearch'?'students':'instructors')));$('attendanceSearch').addEventListener('input',renderAttendance);$('attendanceFilter').addEventListener('change',renderAttendance);$('classSearch').addEventListener('input',renderClasses);$('practiceSearch').addEventListener('input',renderPractice);
 function csvCell(v){let s=String(v??'');if(/^[\s]*[=+@]/.test(s)||/^[\s]*-[0-9]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}function exportCsv(which){if(!Object.keys(data).length){status('reportStatus','Load dashboard data before exporting.',true);return}const groups=which==='all'?names:[which],rows=[['CINPS Academic Intelligence Report'],['Generated',new Date().toLocaleString('en-IN')],[],['Collection','Record ID','Date','Name','ID','Course','Branch','Subject / topic','Status','Details']];groups.forEach(n=>(data[n]||[]).forEach(x=>rows.push([labels[n],x.id,x.recordDate||x.date||'',x.name||x.personName||x.studentName||x.instructorName||'',x.studentId||x.instructorId||x.personId||'',x.course||'',x.branch||'',x.subject||x.topic||'',x.status||x.attendanceStatus||'',x.notes||''])));const blob=new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`CINPS_${which}_report_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);status('reportStatus',`${labels[which]||'All academic'} CSV report downloaded.`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-export]');if(b)exportCsv(b.dataset.export)});
-getRedirectResult(auth).catch(e=>{$('loginStatus').textContent=`Google sign-in error: ${e.message}`});
-onAuthStateChanged(auth,async user=>{if(!user){currentUser=null;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');['refreshBtn','exportBtn','feeBtn','signOutBtn'].forEach(id=>$(id).classList.add('hidden'));$('userChip').textContent='';return}try{adminData=await authorize(user);currentUser=user;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userChip').textContent=`${user.displayName||user.email} · ${adminData.role}`;['refreshBtn','exportBtn','feeBtn','signOutBtn'].forEach(id=>$(id).classList.remove('hidden'));await refresh()}catch(e){console.error(e);$('loginStatus').textContent=e.message;await signOut(auth)}});
+// Keep the administrator session across the Google redirect and page reload.
+// Do not silently sign out when the Firestore administrator lookup fails: show the exact cause.
+let authObserverStarted=false;
+async function startAuthentication(){
+  try{
+    await setPersistence(auth,browserLocalPersistence);
+  }catch(e){
+    console.error('Firebase auth persistence setup failed:',e);
+    $('loginStatus').textContent=`Could not initialize a persistent sign-in session (${e.code||'auth error'}): ${e.message}`;
+  }
+  try{
+    const result=await getRedirectResult(auth);
+    if(result?.user) console.info('Google redirect completed for:',result.user.email,'UID:',result.user.uid);
+  }catch(e){
+    console.error('Google redirect result failed:',e);
+    $('loginStatus').textContent=`Google redirect failed (${e.code||'auth error'}): ${e.message}`;
+  }
+  if(authObserverStarted)return;
+  authObserverStarted=true;
+  onAuthStateChanged(auth,async user=>{
+    if(!user){
+      currentUser=null;
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      ['refreshBtn','exportBtn','feeBtn','signOutBtn'].forEach(id=>$(id).classList.add('hidden'));
+      $('userChip').textContent='';
+      if(!$('loginStatus').textContent) $('loginStatus').textContent='No active Firebase session detected. If Google sign-in just completed, check the browser console for redirect or storage errors.';
+      return;
+    }
+    currentUser=user;
+    $('loginStatus').textContent=`Google authenticated: ${user.email||'email unavailable'} · UID: ${user.uid}. Checking CINPS administrator access…`;
+    try{
+      adminData=await authorize(user);
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      $('userChip').textContent=`${user.displayName||user.email} · ${adminData.role}`;
+      ['refreshBtn','exportBtn','feeBtn','signOutBtn'].forEach(id=>$(id).classList.remove('hidden'));
+      $('loginStatus').textContent='';
+      await refresh();
+    }catch(e){
+      console.error('CINPS administrator authorization failed:',e,'Authenticated UID:',user.uid,'Email:',user.email);
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      ['refreshBtn','exportBtn','feeBtn'].forEach(id=>$(id).classList.add('hidden'));
+      $('signOutBtn').classList.remove('hidden');
+      $('userChip').textContent=`Google: ${user.email||'authenticated'}`;
+      const reason=e.code==='permission-denied'
+        ? 'Firestore denied reading admins/{UID}. Check the admins collection read rule for this authenticated UID.'
+        : e.message||'Unknown administrator verification error.';
+      $('loginStatus').textContent=`Google sign-in succeeded, but CINPS admin verification failed.
+Email: ${user.email||'not available'}
+UID: ${user.uid}
+Reason: ${reason}
+Verify that admins/${user.uid} exists with active: true and role: "superAdmin" or "admin". Do not create a second admin document until the UID is checked.`;
+    }
+  });
+}
+startAuthentication();
 // Default date values are assigned in the browser's local timezone.
 for(const f of ['attendanceForm','classForm','practiceForm']){const d=$(f).elements.recordDate;if(d)d.value=new Date().toLocaleDateString('en-CA')}
 </script>
