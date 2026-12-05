@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b52">
+<title>CINPS Nexus Core | Admission CRM</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17243a;background:#f3f6fb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}
+.topbar{background:#102b52;color:#fff;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:.2px}.brand small{display:block;font-weight:500;opacity:.75;font-size:11px;letter-spacing:1.2px;margin-top:3px}
+main{max-width:1200px;margin:26px auto;padding:0 18px}.muted{color:#6c7890}.hidden{display:none!important}
+.panel{background:#fff;border:1px solid #e3e9f2;border-radius:15px;box-shadow:0 5px 20px #1a365508}
+.login-wrap{max-width:430px;margin:70px auto;padding:26px}.login-wrap h1{margin:0 0 6px;font-size:24px}
+label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px}
+input,select,textarea{width:100%;border:1px solid #d6deea;border-radius:9px;padding:11px 12px;background:#fff;color:#17243a}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.primary{background:#1769d2;color:#fff}.secondary{background:#eaf1fb;color:#174b89}.danger{background:#fff0f0;color:#a62b2b}
+.top-actions{display:flex;gap:8px;align-items:center}.stats{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px;margin:18px 0}
+.stat{padding:16px}.stat strong{display:block;font-size:27px}.stat span{font-size:12px;color:#6c7890}
+.toolbar{padding:14px;display:grid;grid-template-columns:1fr 190px auto;gap:10px;margin-bottom:14px}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:850px}.table th,.table td{text-align:left;padding:12px 13px;border-bottom:1px solid #edf0f5;font-size:13px;vertical-align:top}
+.table th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#6c7890;background:#fafbfd}
+.status{display:inline-block;border-radius:30px;padding:5px 9px;background:#edf2fa;font-size:11px;font-weight:750}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}.small{font-size:12px;padding:7px 9px}
+.pagination{display:flex;justify-content:space-between;align-items:center;padding:13px}
+.notice{padding:11px 13px;border-radius:9px;background:#eef5ff;color:#174b89;margin:12px 0;font-size:13px}
+.error{background:#fff0f0;color:#9c2525}.modal-backdrop{position:fixed;inset:0;background:#07172d88;display:grid;place-items:center;padding:16px;z-index:5}
+.modal{width:min(560px,100%);padding:22px;max-height:90vh;overflow:auto}.modal h2{margin:0}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.topbar{padding:14px}.login-wrap{margin:35px auto}}
+@media(max-width:420px){main{padding:0 10px;margin:16px auto}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.topbar{align-items:flex-start}.top-actions button{padding:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">CINPS NEXUS CORE<small>ADMISSION MANAGEMENT SYSTEM</small></div>
+  <div class="top-actions"><span id="adminLabel" style="font-size:12px"></span><button id="logoutBtn" class="secondary hidden">Logout</button></div>
+</header>
+
+<main>
+  <section id="loginPanel" class="panel login-wrap">
+    <h1>Administrator Login</h1>
+    <p class="muted">Sign in to manage CINPS admission enquiries.</p>
+    <form id="loginForm">
+      <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" style="width:100%;margin-top:18px">Sign in</button>
+    </form>
+    <div id="loginMessage" class="notice hidden"></div>
+  </section>
+
+  <section id="appPanel" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+      <div><h1 style="margin:0">Admission Dashboard</h1><div class="muted" style="font-size:13px">Live records from CINPS D1 database</div></div>
+      <button id="refreshBtn" class="secondary">Refresh data</button>
+    </div>
+    <div id="appMessage" class="notice hidden"></div>
+    <div class="stats">
+      <div class="panel stat"><strong id="totalCount">—</strong><span>Total enquiries</span></div>
+      <div class="panel stat"><strong id="newCount">—</strong><span>New</span></div>
+      <div class="panel stat"><strong id="contactedCount">—</strong><span>Contacted</span></div>
+      <div class="panel stat"><strong id="followCount">—</strong><span>Follow-up</span></div>
+      <div class="panel stat"><strong id="admittedCount">—</strong><span>Admitted</span></div>
+    </div>
+
+    <section class="panel">
+      <div class="toolbar">
+        <input id="searchInput" placeholder="Search name, phone or email">
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option value="new">New</option><option value="contacted">Contacted</option>
+          <option value="follow_up">Follow-up</option><option value="admitted">Admitted</option>
+          <option value="not_interested">Not interested</option><option value="invalid">Invalid</option>
+        </select>
+        <button id="exportBtn" class="secondary">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Enquiry</th><th>Course</th><th>Source</th><th>Status</th><th>Received</th><th>Action</th></tr></thead>
+          <tbody id="leadRows"><tr><td colspan="6" class="muted">Loading enquiries…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pagination"><span id="pageInfo" class="muted">—</span><div class="row-actions"><button id="prevBtn" class="secondary small">Previous</button><button id="nextBtn" class="secondary small">Next</button></div></div>
+    </section>
+    <p class="muted" style="font-size:12px;margin:12px 2px">This dashboard manages enquiries in CINPS D1. The existing Google Sheets CRM and public landing pages are separate and remain unchanged.</p>
+  </section>
+</main>
+
+<div id="editModal" class="modal-backdrop hidden">
+  <section class="panel modal">
+    <h2>Update enquiry <span id="editLeadId" class="muted"></span></h2>
+    <div id="editStudent" class="muted" style="margin-top:6px"></div>
+    <label for="editStatus">Enquiry status</label>
+    <select id="editStatus">
+      <option value="new">New</option><option value="contacted">Contacted</option>
+      <option value="follow_up">Follow-up</option><option value="admitted">Admitted</option>
+      <option value="not_interested">Not interested</option><option value="invalid">Invalid</option>
+    </select>
+    <label for="editNotes">Internal notes</label>
+    <textarea id="editNotes" rows="5" maxlength="2000" placeholder="Counselling notes, call outcome, next action…"></textarea>
+    <div class="modal-actions"><button id="cancelEdit" class="secondary">Cancel</button><button id="saveEdit" class="primary">Save changes</button></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const API = "https://cinps-nexus-core.cinpsnotifications.workers.dev";
+  const TOKEN_KEY = "cinps_nexus_admin_token";
+  let token = sessionStorage.getItem(TOKEN_KEY) || "";
+  let leads = [];
+  let offset = 0;
+  const limit = 50;
+  let selectedLead = null;
+
+  const $ = id => document.getElementById(id);
+  function showMessage(target, message, isError=false) {
+    target.textContent = message;
+    target.classList.remove("hidden", "error");
+    if (isError) target.classList.add("error");
+  }
+  function hideMessage(target) { target.classList.add("hidden"); }
+  async function api(path, options={}) {
+    const headers = {"Content-Type":"application/json", ...(options.headers || {})};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const response = await fetch(API + path, {...options, headers, cache:"no-store"});
+    let data;
+    try { data = await response.json(); } catch { throw new Error("The server returned an unreadable response."); }
+    if (!response.ok || data.success === false) {
+      if (response.status === 401) logoutLocal();
+      throw new Error(data.error || `Request failed (${response.status})`);
+    }
+    return data;
+  }
+  function logoutLocal() {
+    token = "";
+    sessionStorage.removeItem(TOKEN_KEY);
+    $("appPanel").classList.add("hidden");
+    $("logoutBtn").classList.add("hidden");
+    $("adminLabel").textContent = "";
+    $("loginPanel").classList.remove("hidden");
+  }
+  async function login(email, password) {
+    const data = await api("/admin/login", {method:"POST", body:JSON.stringify({email,password})});
+    token = data.token;
+    sessionStorage.setItem(TOKEN_KEY, token);
+    $("adminLabel").textContent = data.admin.email;
+    $("loginPanel").classList.add("hidden");
+    $("appPanel").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    await loadAll();
+  }
+  async function verifySession() {
+    if (!token) return;
+    try {
+      const data = await api("/admin/me");
+      $("adminLabel").textContent = data.admin.email;
+      $("loginPanel").classList.add("hidden");
+      $("appPanel").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      await loadAll();
+    } catch (e) { logoutLocal(); }
+  }
+  async function loadStats() {
+    const data = await api("/admin/dashboard");
+    const s = data.stats || {};
+    $("totalCount").textContent = s.total ?? 0;
+    $("newCount").textContent = s.new_count ?? 0;
+    $("contactedCount").textContent = s.contacted_count ?? 0;
+    $("followCount").textContent = s.follow_up_count ?? 0;
+    $("admittedCount").textContent = s.admitted_count ?? 0;
+  }
+  async function loadLeads() {
+    const params = new URLSearchParams({limit:String(limit),offset:String(offset)});
+    const q = $("searchInput").value.trim();
+    const status = $("statusFilter").value;
+    if (q) params.set("q", q);
+    if (status) params.set("status", status);
+    const data = await api("/admin/leads?" + params.toString());
+    leads = data.leads || [];
+    renderLeads();
+    $("pageInfo").textContent = `Showing ${leads.length ? offset+1 : 0}–${offset+leads.length} of ${data.total}`;
+    $("prevBtn").disabled = offset <= 0;
+    $("nextBtn").disabled = offset + limit >= data.total;
+  }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+  function niceStatus(value) {
+    return String(value || "new").replaceAll("_"," ").replace(/\b\w/g, c=>c.toUpperCase());
+  }
+  function renderLeads() {
+    const tbody = $("leadRows");
+    if (!leads.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">No enquiries found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = leads.map(l => `
+      <tr>
+        <td><strong>${escapeHtml(l.full_name)}</strong><br><span class="muted">${escapeHtml(l.phone)}</span>${l.email?`<br><span class="muted">${escapeHtml(l.email)}</span>`:""}</td>
+        <td>${escapeHtml(l.course_name || "—")}<br><span class="muted">${escapeHtml(l.course_code || "")}</span></td>
+        <td>${escapeHtml(l.source_name || "—")}</td>
+        <td><span class="status">${escapeHtml(niceStatus(l.status))}</span></td>
+        <td>${escapeHtml(l.created_at || "—")}</td>
+        <td><button class="primary small" data-edit="${Number(l.id)}">Manage</button></td>
+      </tr>`).join("");
+    tbody.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openEditor(Number(btn.dataset.edit))));
+  }
+  function openEditor(id) {
+    selectedLead = leads.find(l => Number(l.id) === id);
+    if (!selectedLead) return;
+    $("editLeadId").textContent = "#" + selectedLead.id;
+    $("editStudent").textContent = `${selectedLead.full_name} · ${selectedLead.phone} · ${selectedLead.course_name || "Course not recorded"}`;
+    $("editStatus").value = selectedLead.status || "new";
+    $("editNotes").value = selectedLead.notes || "";
+    $("editModal").classList.remove("hidden");
+  }
+  async function saveLead() {
+    if (!selectedLead) return;
+    $("saveEdit").disabled = true;
+    try {
+      await api("/admin/leads/update", {
+        method:"POST",
+        body:JSON.stringify({
+          lead_id:selectedLead.id,
+          status:$("editStatus").value,
+          notes:$("editNotes").value
+        })
+      });
+      $("editModal").classList.add("hidden");
+      showMessage($("appMessage"), "Enquiry updated successfully.");
+      await loadAll();
+    } catch (e) { showMessage($("appMessage"), e.message, true); }
+    finally { $("saveEdit").disabled = false; }
+  }
+  async function loadAll() {
+    hideMessage($("appMessage"));
+    try { await Promise.all([loadStats(), loadLeads()]); }
+    catch (e) { showMessage($("appMessage"), e.message, true); }
+  }
+  function exportCsv() {
+    const rows = [["ID","Name","Phone","Email","Course","Source","Status","Notes","Created"]];
+    leads.forEach(l => rows.push([l.id,l.full_name,l.phone,l.email,l.course_name,l.source_name,l.status,l.notes,l.created_at]));
+    const csv = rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+    const blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "cinps-admission-enquiries.csv"; a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("loginMessage"); hideMessage(msg);
+    const btn = e.submitter; btn.disabled = true;
+    try { await login($("email").value.trim(), $("password").value); }
+    catch (err) { showMessage(msg, err.message, true); }
+    finally { btn.disabled = false; $("password").value = ""; }
+  });
+  $("logoutBtn").addEventListener("click", async () => {
+    try { if (token) await api("/admin/logout",{method:"POST",body:"{}"}); } catch {}
+    logoutLocal();
+  });
+  $("refreshBtn").addEventListener("click", loadAll);
+  $("searchInput").addEventListener("input", () => { offset=0; clearTimeout(window.__crmSearchTimer); window.__crmSearchTimer=setTimeout(loadLeads,300); });
+  $("statusFilter").addEventListener("change", () => { offset=0; loadLeads().catch(e=>showMessage($("appMessage"),e.message,true)); });
+  $("prevBtn").addEventListener("click", () => { offset=Math.max(0,offset-limit); loadLeads().catch(e=>showMessage($("appMessage"),e.message,true)); });
+  $("nextBtn").addEventListener("click", () => { offset+=limit; loadLeads().catch(e=>showMessage($("appMessage"),e.message,true)); });
+  $("exportBtn").addEventListener("click", exportCsv);
+  $("cancelEdit").addEventListener("click", () => $("editModal").classList.add("hidden"));
+  $("saveEdit").addEventListener("click", saveLead);
+  $("editModal").addEventListener("click", e => { if (e.target === $("editModal")) $("editModal").classList.add("hidden"); });
+  verifySession();
+})();
+</script>
+</body>
+</html>
