@@ -27,7 +27,7 @@
     .thankyou-overlay[hidden]{display:none}.thankyou-card{width:min(100%,430px);padding:32px 26px 26px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.25);animation:thankyouIn .22s ease-out}
     .thankyou-check{width:62px;height:62px;margin:0 auto 13px;display:grid;place-items:center;border-radius:50%;background:#e7f9f1;color:#079568;font:700 34px Inter,sans-serif}
     .thankyou-card h2{margin:0 0 8px;color:var(--navy);font-size:29px}.thankyou-card p{margin:0 0 22px;color:var(--muted);font-size:16px;line-height:1.75}
-    .thankyou-call,.thankyou-done{width:100%;min-height:50px;margin-top:10px}.thankyou-call{background:#079568;color:#fff}.thankyou-done{background:#edf3f9;color:var(--navy);box-shadow:none}
+    .thankyou-call,.thankyou-done{width:100%;min-height:50px;margin-top:10px;padding:13px 20px;border:0;border-radius:12px;font:700 16px "Hind Siliguri",sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-decoration:none;transition:transform .2s ease,filter .2s ease}.thankyou-call:hover,.thankyou-done:hover{transform:translateY(-2px);filter:brightness(1.04)}.thankyou-done:focus-visible,.thankyou-call:focus-visible{outline:3px solid #27b8c8;outline-offset:3px}.thankyou-call{background:#079568;color:#fff}.thankyou-done{background:#edf3f9;color:var(--navy);box-shadow:none}
     body.modal-open{overflow:hidden}@keyframes thankyouIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     .mobile-sticky.is-hidden{transform:translateY(120%);opacity:0;visibility:hidden;pointer-events:none}
     .mobile-sticky{transition:transform .22s ease,opacity .22s ease,visibility .22s ease}
@@ -78,8 +78,8 @@
 <div aria-hidden="true" class="thankyou-check">✓</div>
 <h2 id="thankYouTitle">ধন্যবাদ!</h2>
 <p id="thankYouMessage">আপনার enquiry সফলভাবে জমা হয়েছে। CINPS টিম শীঘ্রই আপনার সঙ্গে যোগাযোগ করবে।</p>
-<a class="btn thankyou-call" href="tel:+918101579839">এখনই Call করুন</a>
-<button class="btn thankyou-done" id="thankYouDone" type="button">Done</button>
+<a class="button thankyou-call" href="tel:+918101579839">এখনই Call করুন</a>
+<button class="button thankyou-done" id="thankYouDone" type="button">Done</button>
 </div>
 </div>
 
@@ -431,6 +431,5 @@ form.reset();
 
 </body>
 </html>
-
 
 
