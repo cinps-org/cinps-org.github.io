@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b52">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/images/logo.png">
 <title>CINPS Nexus Core | Admission CRM</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17243a;background:#f4f7fb;font-synthesis:none;font-size:14px;--navy:#102b52;--blue:#1769d2;--muted:#718096;--line:#e5ebf3}
 *{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select,textarea{font:inherit}button{transition:background .16s ease,transform .16s ease,box-shadow .16s ease}button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px #102b5218}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #70a9ef88;outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}
 .topbar{background:var(--navy);color:#fff;padding:17px max(22px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 3px 12px #102b521c}
-.brand{font-weight:800;letter-spacing:.2px}.brand small{display:block;font-weight:500;opacity:.75;font-size:11px;letter-spacing:1.2px;margin-top:3px}
+.brand-lockup{display:flex;align-items:center;gap:11px;min-width:0}.brand-logo{width:54px;height:44px;object-fit:contain;background:#fff;border-radius:7px;padding:2px}.brand{font-weight:800;letter-spacing:.2px}.brand small{display:block;font-weight:500;opacity:.75;font-size:11px;letter-spacing:1.2px;margin-top:3px}
 main{max-width:1200px;margin:30px auto;padding:0 20px}.muted{color:var(--muted)}.hidden{display:none!important}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 22px #1a365509}
 .login-wrap{max-width:430px;margin:70px auto;padding:28px}.login-wrap h1{margin:0 0 6px;font-size:25px;letter-spacing:-.4px}
@@ -24,13 +26,16 @@ button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:point
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}.small{font-size:12px;padding:7px 10px}.pagination{display:flex;justify-content:space-between;align-items:center;padding:13px 15px}.notice{padding:11px 13px;border-radius:9px;background:#eef5ff;color:#174b89;margin:12px 0;font-size:13px}.error{background:#fff0f0;color:#9c2525}.modal-backdrop{position:fixed;inset:0;background:#07172d99;display:grid;place-items:center;padding:16px;z-index:5}.modal{width:min(620px,100%);padding:24px;max-height:90vh;overflow:auto}.modal h2{margin:0}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;padding:15px;background:#f7f9fc;border-radius:10px}.detail-item{min-width:0}.detail-item span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.45px;margin-bottom:4px}.detail-item strong{font-size:13px;overflow-wrap:anywhere}.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#53647d;margin:19px 0 4px}
 @media(max-width:800px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar{grid-template-columns:1fr 1fr}.toolbar #exportBtn{grid-column:1/-1}.topbar{padding:14px 20px}.login-wrap{margin:35px auto}}
 @media(max-width:680px){.table{min-width:0;border-collapse:separate;border-spacing:0}.table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.table tbody{display:grid;gap:11px;padding:10px}.table tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 12px #1a365508;overflow:hidden}.table tbody tr:hover{background:#fff}.table tbody td{display:grid;grid-template-columns:minmax(92px,32%) minmax(0,1fr);gap:10px;padding:10px 12px;border-bottom:1px solid #edf0f5;overflow-wrap:anywhere}.table tbody td:last-child{border-bottom:0}.table tbody td:before{content:attr(data-label);font-size:10px;font-weight:750;letter-spacing:.4px;text-transform:uppercase;color:#718096}.table tbody td[colspan]{display:block}.table tbody td[colspan]:before{content:none}.table tbody td .status{justify-self:start}.table tbody td button{justify-self:start}}
-@media(max-width:520px){main{padding:0 12px;margin:19px auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.topbar{padding:14px 12px;align-items:center;flex-wrap:wrap}.top-actions{gap:6px;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}.top-actions #adminLabel{max-width:180px;overflow-wrap:anywhere}.top-actions button{padding:8px 10px;font-size:12px}.toolbar{grid-template-columns:1fr;padding:11px}.toolbar #exportBtn{grid-column:auto}.pagination{gap:10px;align-items:flex-start;flex-direction:column}.pagination .row-actions{width:100%}.pagination button{flex:1}.modal{padding:19px}.detail-grid{gap:10px;padding:12px}.login-wrap{padding:22px}}
+@media(max-width:520px){main{padding:0 12px;margin:19px auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.topbar{padding:14px 12px;align-items:center;flex-wrap:wrap}.brand-logo{width:46px;height:38px}.brand{font-size:13px}.brand small{font-size:9px;letter-spacing:.8px}.top-actions{gap:6px;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}.top-actions #adminLabel{max-width:180px;overflow-wrap:anywhere}.top-actions button{padding:8px 10px;font-size:12px}.toolbar{grid-template-columns:1fr;padding:11px}.toolbar #exportBtn{grid-column:auto}.pagination{gap:10px;align-items:flex-start;flex-direction:column}.pagination .row-actions{width:100%}.pagination button{flex:1}.modal{padding:19px}.detail-grid{gap:10px;padding:12px}.login-wrap{padding:22px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">CINPS NEXUS CORE<small>ADMISSION MANAGEMENT SYSTEM</small></div>
+  <div class="brand-lockup">
+    <img class="brand-logo" src="/assets/images/logo.png" alt="Chandidas Institute of Nursing and Paramedical Science logo" width="54" height="44">
+    <div class="brand">CINPS NEXUS CORE<small>ADMISSION MANAGEMENT SYSTEM</small></div>
+  </div>
   <div class="top-actions"><span id="adminLabel" style="font-size:12px"></span><button id="logoutBtn" class="secondary hidden">Logout</button></div>
 </header>
 
