@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b52">
+<title>CINPS Nexus Core | Admission CRM</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17243a;background:#f4f7fb;font-synthesis:none;font-size:14px;--navy:#102b52;--blue:#1769d2;--muted:#718096;--line:#e5ebf3}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select,textarea{font:inherit}button{transition:background .16s ease,transform .16s ease,box-shadow .16s ease}button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px #102b5218}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #70a9ef88;outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}
+.topbar{background:var(--navy);color:#fff;padding:17px max(22px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 3px 12px #102b521c}
+.brand{font-weight:800;letter-spacing:.2px}.brand small{display:block;font-weight:500;opacity:.75;font-size:11px;letter-spacing:1.2px;margin-top:3px}
+main{max-width:1200px;margin:30px auto;padding:0 20px}.muted{color:var(--muted)}.hidden{display:none!important}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 22px #1a365509}
+.login-wrap{max-width:430px;margin:70px auto;padding:28px}.login-wrap h1{margin:0 0 6px;font-size:25px;letter-spacing:-.4px}
+label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px}
+input,select,textarea{width:100%;border:1px solid #d6deea;border-radius:9px;padding:11px 12px;background:#fff;color:#17243a}input::placeholder,textarea::placeholder{color:#9aa6b7}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.primary:hover:not(:disabled){background:#0f59b9}.secondary{background:#eaf1fb;color:#174b89}.danger{background:#fff0f0;color:#a62b2b}
+.top-actions{display:flex;gap:8px;align-items:center}.stats{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:13px;margin:20px 0}
+.stat{padding:17px 18px;position:relative;overflow:hidden}.stat:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#1769d2}.stat strong{display:block;font-size:28px;letter-spacing:-.7px;color:#142b4d}.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.toolbar{padding:14px;display:grid;grid-template-columns:minmax(240px,1fr) 210px auto;gap:10px;margin-bottom:0;align-items:center}.table-wrap{overflow:auto;max-width:100%}.table{width:100%;border-collapse:collapse;min-width:850px}.table th,.table td{text-align:left;padding:13px 14px;border-bottom:1px solid #edf0f5;font-size:13px;vertical-align:top}.table tbody tr:hover{background:#f8fafd}.table th{font-size:11px;text-transform:uppercase;letter-spacing:.55px;color:#6c7890;background:#fafbfd;white-space:nowrap}
+.status{display:inline-block;border-radius:30px;padding:5px 9px;background:#edf2fa;color:#3e587a;font-size:11px;font-weight:750;white-space:nowrap}.status[data-status="new"]{background:#eaf3ff;color:#175bb0}.status[data-status="contacted"]{background:#e9f7f2;color:#19734e}.status[data-status="follow_up"]{background:#fff5df;color:#8a5b00}.status[data-status="admitted"]{background:#e8f7eb;color:#26733b}.status[data-status="not_interested"],.status[data-status="invalid"]{background:#fff0f0;color:#a62b2b}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}.small{font-size:12px;padding:7px 10px}.pagination{display:flex;justify-content:space-between;align-items:center;padding:13px 15px}.notice{padding:11px 13px;border-radius:9px;background:#eef5ff;color:#174b89;margin:12px 0;font-size:13px}.error{background:#fff0f0;color:#9c2525}.modal-backdrop{position:fixed;inset:0;background:#07172d99;display:grid;place-items:center;padding:16px;z-index:5}.modal{width:min(620px,100%);padding:24px;max-height:90vh;overflow:auto}.modal h2{margin:0}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;padding:15px;background:#f7f9fc;border-radius:10px}.detail-item{min-width:0}.detail-item span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.45px;margin-bottom:4px}.detail-item strong{font-size:13px;overflow-wrap:anywhere}.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#53647d;margin:19px 0 4px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar{grid-template-columns:1fr 1fr}.toolbar #exportBtn{grid-column:1/-1}.topbar{padding:14px 20px}.login-wrap{margin:35px auto}}
+@media(max-width:680px){.table{min-width:0;border-collapse:separate;border-spacing:0}.table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.table tbody{display:grid;gap:11px;padding:10px}.table tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 12px #1a365508;overflow:hidden}.table tbody tr:hover{background:#fff}.table tbody td{display:grid;grid-template-columns:minmax(92px,32%) minmax(0,1fr);gap:10px;padding:10px 12px;border-bottom:1px solid #edf0f5;overflow-wrap:anywhere}.table tbody td:last-child{border-bottom:0}.table tbody td:before{content:attr(data-label);font-size:10px;font-weight:750;letter-spacing:.4px;text-transform:uppercase;color:#718096}.table tbody td[colspan]{display:block}.table tbody td[colspan]:before{content:none}.table tbody td .status{justify-self:start}.table tbody td button{justify-self:start}}
+@media(max-width:520px){main{padding:0 12px;margin:19px auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.topbar{padding:14px 12px;align-items:center;flex-wrap:wrap}.top-actions{gap:6px;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}.top-actions #adminLabel{max-width:180px;overflow-wrap:anywhere}.top-actions button{padding:8px 10px;font-size:12px}.toolbar{grid-template-columns:1fr;padding:11px}.toolbar #exportBtn{grid-column:auto}.pagination{gap:10px;align-items:flex-start;flex-direction:column}.pagination .row-actions{width:100%}.pagination button{flex:1}.modal{padding:19px}.detail-grid{gap:10px;padding:12px}.login-wrap{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">CINPS NEXUS CORE<small>ADMISSION MANAGEMENT SYSTEM</small></div>
+  <div class="top-actions"><span id="adminLabel" style="font-size:12px"></span><button id="logoutBtn" class="secondary hidden">Logout</button></div>
+</header>
+
+<main>
+  <section id="loginPanel" class="panel login-wrap">
+    <h1>Administrator Login</h1>
+    <p class="muted">Sign in to manage CINPS admission enquiries.</p>
+    <form id="loginForm">
+      <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" style="width:100%;margin-top:18px">Sign in</button>
+    </form>
+    <div id="loginMessage" class="notice hidden" role="alert" aria-live="assertive"></div>
+  </section>
+
+  <section id="appPanel" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+      <div><h1 style="margin:0">Admission Dashboard</h1><div class="muted" style="font-size:13px">Live records from CINPS D1 database</div></div>
+      <button id="refreshBtn" class="secondary">Refresh data</button>
+    </div>
+    <div id="appMessage" class="notice hidden" role="status" aria-live="polite"></div>
+    <div class="stats">
+      <div class="panel stat"><strong id="totalCount">—</strong><span>Total enquiries</span></div>
+      <div class="panel stat"><strong id="newCount">—</strong><span>New</span></div>
+      <div class="panel stat"><strong id="contactedCount">—</strong><span>Contacted</span></div>
+      <div class="panel stat"><strong id="followCount">—</strong><span>Follow-up</span></div>
+      <div class="panel stat"><strong id="admittedCount">—</strong><span>Admitted</span></div>
+      <div class="panel stat"><strong id="notInterestedCount">—</strong><span>Not interested</span></div>
+    </div>
+
+    <section class="panel">
+      <div class="toolbar">
+        <input id="searchInput" placeholder="Search name, phone or email">
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option value="new">New</option><option value="contacted">Contacted</option>
+          <option value="follow_up">Follow-up</option><option value="admitted">Admitted</option>
+          <option value="not_interested">Not interested</option><option value="invalid">Invalid</option>
+        </select>
+        <button id="exportBtn" class="secondary">Export Current Page (CSV)</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Enquiry</th><th>Course</th><th>Source</th><th>Status</th><th>Received</th><th>Action</th></tr></thead>
+          <tbody id="leadRows"><tr><td colspan="6" class="muted">Loading enquiries…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pagination"><span id="pageInfo" class="muted">—</span><div class="row-actions"><button id="prevBtn" class="secondary small">Previous</button><button id="nextBtn" class="secondary small">Next</button></div></div>
+    </section>
+    <p class="muted" style="font-size:12px;margin:12px 2px">This dashboard manages enquiries in CINPS D1. The existing Google Sheets CRM and public landing pages are separate and remain unchanged.</p>
+  </section>
+</main>
+
+<div id="editModal" class="modal-backdrop hidden">
+  <section class="panel modal" role="dialog" aria-modal="true" aria-labelledby="editDialogTitle" aria-describedby="editStudent" tabindex="-1">
+    <h2 id="editDialogTitle">Update enquiry <span id="editLeadId" class="muted"></span></h2>
+    <div id="editStudent" class="muted" style="margin-top:6px"></div>
+    <div id="leadDetails" class="detail-grid" aria-label="Enquiry details"></div>
+    <label for="editStatus">Enquiry status</label>
+    <select id="editStatus" aria-label="Enquiry status">
+      <option value="new">New</option><option value="contacted">Contacted</option>
+      <option value="follow_up">Follow-up</option><option value="admitted">Admitted</option>
+      <option value="not_interested">Not interested</option><option value="invalid">Invalid</option>
+    </select>
+    <label for="editNotes">Internal notes</label>
+    <textarea id="editNotes" rows="5" maxlength="2000" aria-label="Internal notes" placeholder="Counselling notes, call outcome, next action…"></textarea>
+    <div class="modal-actions"><button id="cancelEdit" type="button" class="secondary">Cancel</button><button id="saveEdit" type="button" class="primary">Save changes</button></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const API = "https://cinps-nexus-core.cinpsnotifications.workers.dev";
+  const TOKEN_KEY = "cinps_nexus_admin_token";
+  let token = sessionStorage.getItem(TOKEN_KEY) || "";
+  let leads = [];
+  let offset = 0;
+  const limit = 50;
+  let selectedLead = null;
+  let dashboardRequestSeq = 0;
+  let leadRequestSeq = 0;
+  let activeLeadController = null;
+  let leadLoading = false;
+  let refreshing = false;
+  let savingLead = false;
+  let modalReturnFocus = null;
+
+  const $ = id => document.getElementById(id);
+  function showMessage(target, message, isError=false) {
+    target.textContent = message;
+    target.classList.remove("hidden", "error");
+    if (isError) target.classList.add("error");
+  }
+  function hideMessage(target) { target.classList.add("hidden"); }
+  async function api(path, options={}) {
+    const headers = {"Content-Type":"application/json", ...(options.headers || {})};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const response = await fetch(API + path, {...options, headers, cache:"no-store"});
+    let data;
+    try { data = await response.json(); } catch { throw new Error("The server returned an unreadable response."); }
+    if (!response.ok || data.success === false) {
+      if (response.status === 401) logoutLocal();
+      throw new Error(data.error || `Request failed (${response.status})`);
+    }
+    return data;
+  }
+  function logoutLocal() {
+    token = "";
+    sessionStorage.removeItem(TOKEN_KEY);
+    $("appPanel").classList.add("hidden");
+    $("logoutBtn").classList.add("hidden");
+    $("adminLabel").textContent = "";
+    $("loginPanel").classList.remove("hidden");
+  }
+  async function login(email, password) {
+    const data = await api("/admin/login", {method:"POST", body:JSON.stringify({email,password})});
+    token = data.token;
+    sessionStorage.setItem(TOKEN_KEY, token);
+    $("adminLabel").textContent = data.admin.email;
+    $("loginPanel").classList.add("hidden");
+    $("appPanel").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    await loadAll();
+  }
+  async function verifySession() {
+    if (!token) return;
+    try {
+      const data = await api("/admin/me");
+      $("adminLabel").textContent = data.admin.email;
+      $("loginPanel").classList.add("hidden");
+      $("appPanel").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      await loadAll();
+    } catch (e) { logoutLocal(); }
+  }
+  async function loadStats() {
+    const requestId = ++dashboardRequestSeq;
+    const data = await api("/admin/dashboard");
+    if (requestId !== dashboardRequestSeq) return;
+    const s = data.stats || {};
+    $("totalCount").textContent = s.total ?? 0;
+    $("newCount").textContent = s.new_count ?? 0;
+    $("contactedCount").textContent = s.contacted_count ?? 0;
+    $("followCount").textContent = s.follow_up_count ?? 0;
+    $("admittedCount").textContent = s.admitted_count ?? 0;
+    $("notInterestedCount").textContent = s.not_interested_count ?? "—";
+  }
+  async function loadLeads() {
+    const requestId = ++leadRequestSeq;
+    if (activeLeadController) activeLeadController.abort();
+    const controller = new AbortController();
+    activeLeadController = controller;
+    leadLoading = true;
+    syncControls();
+    $("leadRows").innerHTML = '<tr><td colspan="6" class="muted">Loading enquiries…</td></tr>';
+    const params = new URLSearchParams({limit:String(limit),offset:String(offset)});
+    const q = $("searchInput").value.trim();
+    const status = $("statusFilter").value;
+    if (q) params.set("q", q);
+    if (status) params.set("status", status);
+    try {
+      const data = await api("/admin/leads?" + params.toString(), {signal:controller.signal});
+      if (requestId !== leadRequestSeq) return false;
+      leads = Array.isArray(data.leads) ? data.leads : [];
+      renderLeads();
+      $("pageInfo").textContent = `Showing ${leads.length ? offset+1 : 0}–${offset+leads.length} of ${Number(data.total)||0}`;
+      $("pageInfo").dataset.total = String(Number(data.total)||0);
+      hideMessage($("appMessage"));
+      return true;
+    } catch (e) {
+      if (e.name === "AbortError" || requestId !== leadRequestSeq) return false;
+      leads = [];
+      $("leadRows").innerHTML = '<tr><td colspan="6" class="muted">Unable to load enquiries. Please try again.</td></tr>';
+      $("pageInfo").textContent = "Enquiries could not be loaded";
+      $("pageInfo").dataset.total = "0";
+      showMessage($("appMessage"), e.message || "Unable to load enquiries. Please try again.", true);
+      return false;
+    } finally {
+      if (requestId === leadRequestSeq) {
+        activeLeadController = null;
+        leadLoading = false;
+        syncControls();
+      }
+    }
+  }
+  function syncControls() {
+    const total = Number($("pageInfo").dataset.total || 0);
+    const busy = refreshing || leadLoading;
+    $("searchInput").disabled = busy;
+    $("statusFilter").disabled = busy;
+    $("prevBtn").disabled = busy || offset <= 0;
+    $("nextBtn").disabled = busy || offset + limit >= total;
+    $("refreshBtn").disabled = refreshing;
+  }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+  function niceStatus(value) {
+    return String(value || "new").replaceAll("_"," ").replace(/\b\w/g, c=>c.toUpperCase());
+  }
+  function renderLeads() {
+    const tbody = $("leadRows");
+    if (!leads.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">No enquiries found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = leads.map(l => `
+      <tr>
+        <td data-label="Enquiry"><strong>${escapeHtml(l.full_name)}</strong><br><span class="muted">${escapeHtml(l.phone)}</span>${l.email?`<br><span class="muted">${escapeHtml(l.email)}</span>`:""}</td>
+        <td data-label="Course">${escapeHtml(l.course_name || "—")}<br><span class="muted">${escapeHtml(l.course_code || "")}</span></td>
+        <td data-label="Source">${escapeHtml(l.source_name || "—")}</td>
+        <td data-label="Status"><span class="status" data-status="${escapeHtml(String(l.status||"new").toLowerCase())}">${escapeHtml(niceStatus(l.status))}</span></td>
+        <td data-label="Received">${escapeHtml(l.created_at || "—")}</td>
+        <td data-label="Action"><button type="button" class="primary small" data-edit="${Number(l.id)}">Manage</button></td>
+      </tr>`).join("");
+    tbody.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openEditor(Number(btn.dataset.edit), btn)));
+  }
+  function openEditor(id, trigger) {
+    selectedLead = leads.find(l => Number(l.id) === id);
+    if (!selectedLead) return;
+    modalReturnFocus = trigger || document.activeElement;
+    $("editLeadId").textContent = "#" + selectedLead.id;
+    $("editStudent").textContent = `${selectedLead.full_name} · ${selectedLead.phone} · ${selectedLead.course_name || "Course not recorded"}`;
+    const details = $("leadDetails");
+    details.replaceChildren();
+    [["Email",selectedLead.email], ["Course",selectedLead.course_name], ["Course code",selectedLead.course_code], ["Enquiry source",selectedLead.source_name], ["Source type",selectedLead.source_type], ["Received",selectedLead.created_at], ["Campaign",selectedLead.utm_campaign], ["UTM source / medium",[selectedLead.utm_source,selectedLead.utm_medium].filter(Boolean).join(" / ")], ["Facebook click ID",selectedLead.fbclid]].forEach(([label,value])=>{
+      if(!value) return;
+      const item=document.createElement("div"); item.className="detail-item";
+      const caption=document.createElement("span"); caption.textContent=label;
+      const content=document.createElement("strong"); content.textContent=value;
+      item.append(caption,content); details.append(item);
+    });
+    $("editStatus").value = selectedLead.status || "new";
+    $("editNotes").value = selectedLead.notes || "";
+    $("editModal").classList.remove("hidden");
+    $("editStatus").focus();
+  }
+  function closeEditor(restoreFocus=true) {
+    $("editModal").classList.add("hidden");
+    selectedLead = null;
+    if (restoreFocus && modalReturnFocus && modalReturnFocus.isConnected) modalReturnFocus.focus();
+    modalReturnFocus = null;
+  }
+  async function saveLead() {
+    if (!selectedLead || savingLead) return;
+    const savedLeadId = selectedLead.id;
+    savingLead = true;
+    $("saveEdit").disabled = true;
+    $("cancelEdit").disabled = true;
+    $("saveEdit").textContent = "Saving…";
+    try {
+      await api("/admin/leads/update", {
+        method:"POST",
+        body:JSON.stringify({
+          lead_id:selectedLead.id,
+          status:$("editStatus").value,
+          notes:$("editNotes").value
+        })
+      });
+      closeEditor(false);
+      const refreshed = await loadAll();
+      const updatedManageButton = document.querySelector(`[data-edit="${Number(savedLeadId)}"]`);
+      if (updatedManageButton) updatedManageButton.focus();
+      else $("refreshBtn").focus();
+      if (refreshed) showMessage($("appMessage"), "Enquiry updated successfully.");
+    } catch (e) { showMessage($("appMessage"), e.message || "Unable to save this enquiry. Please try again.", true); }
+    finally { savingLead = false; $("saveEdit").disabled = false; $("cancelEdit").disabled = false; $("saveEdit").textContent = "Save changes"; }
+  }
+  async function loadAll() {
+    if (refreshing) return;
+    refreshing = true;
+    syncControls();
+    $("refreshBtn").textContent = "Refreshing…";
+    hideMessage($("appMessage"));
+    const results = await Promise.allSettled([loadStats(), loadLeads()]);
+    const failure = results.find(r => r.status === "rejected" || r.value === false);
+    if (failure) {
+      if (failure.status === "rejected") showMessage($("appMessage"), failure.reason?.message || "Unable to refresh dashboard data. Please try again.", true);
+    }
+    refreshing = false;
+    $("refreshBtn").textContent = "Refresh data";
+    syncControls();
+    return !failure;
+  }
+  function exportCsv() {
+    if (!leads.length) { showMessage($("appMessage"), "There are no enquiries on this page to export."); return; }
+    const rows = [["ID","Name","Phone","Email","Course","Source","Status","Notes","Created"]];
+    leads.forEach(l => rows.push([l.id,l.full_name,l.phone,l.email,l.course_name,l.source_name,l.status,l.notes,l.created_at]));
+    const csv = rows.map(row => row.map(v => {
+      let value = String(v ?? "");
+      if (/^[\s\uFEFF]*[=+\-@]/.test(value)) value = "'" + value;
+      return `"${value.replace(/"/g,'""')}"`;
+    }).join(",")).join("\r\n");
+    const blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "cinps-admission-enquiries.csv"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("loginMessage"); hideMessage(msg);
+    const btn = $("loginForm").querySelector('button[type="submit"],button:not([type])');
+    if (btn) { btn.disabled = true; btn.textContent = "Signing in…"; }
+    try { await login($("email").value.trim(), $("password").value); }
+    catch (err) { showMessage(msg, err.message, true); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = "Sign in"; } $("password").value = ""; }
+  });
+  $("logoutBtn").addEventListener("click", async () => {
+    const btn = $("logoutBtn");
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = "Signing out…";
+    try { if (token) await api("/admin/logout",{method:"POST",body:"{}"}); } catch {}
+    logoutLocal();
+    btn.disabled = false; btn.textContent = "Logout";
+  });
+  $("refreshBtn").addEventListener("click", () => { loadAll().catch(e => showMessage($("appMessage"), e.message || "Unable to refresh dashboard data.", true)); });
+  $("searchInput").addEventListener("input", () => { offset=0; clearTimeout(window.__crmSearchTimer); window.__crmSearchTimer=setTimeout(() => { loadLeads().catch(e => showMessage($("appMessage"),e.message || "Unable to search enquiries.",true)); },300); });
+  $("statusFilter").addEventListener("change", () => { offset=0; loadLeads().catch(e => showMessage($("appMessage"),e.message || "Unable to filter enquiries.",true)); });
+  $("prevBtn").addEventListener("click", () => { if (leadLoading || refreshing) return; offset=Math.max(0,offset-limit); loadLeads().catch(e => showMessage($("appMessage"),e.message || "Unable to load this page.",true)); });
+  $("nextBtn").addEventListener("click", () => { if (leadLoading || refreshing) return; offset+=limit; loadLeads().catch(e => showMessage($("appMessage"),e.message || "Unable to load this page.",true)); });
+  $("exportBtn").addEventListener("click", exportCsv);
+  $("cancelEdit").addEventListener("click", closeEditor);
+  $("saveEdit").addEventListener("click", saveLead);
+  $("editModal").addEventListener("click", e => { if (e.target === $("editModal") && !savingLead) closeEditor(); });
+  document.addEventListener("keydown", e => {
+    if ($("editModal").classList.contains("hidden")) return;
+    if (e.key === "Escape") { e.preventDefault(); if (!savingLead) closeEditor(); return; }
+    if (e.key !== "Tab") return;
+    const dialog = $("editModal").querySelector('[role="dialog"]');
+    const focusable = [...dialog.querySelectorAll('button:not(:disabled),select:not(:disabled),textarea:not(:disabled),input:not(:disabled),[tabindex]:not([tabindex="-1"])')];
+    if (!focusable.length) { e.preventDefault(); dialog.focus(); return; }
+    const first = focusable[0], last = focusable[focusable.length-1];
+    if (!dialog.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  verifySession();
+})();
+</script>
+</body>
+</html>
