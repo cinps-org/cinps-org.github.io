@@ -95,6 +95,7 @@
     .group-heading h2{font-size:22px;color:var(--brand-dark);margin:0}
     .group-heading p{font-size:13px;color:var(--muted);margin:3px 0 0}
     .course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .course-card[hidden],.course-group[hidden]{display:none!important}
     .course-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:23px;box-shadow:var(--shadow);min-height:255px;transition:transform .2s,border-color .2s,box-shadow .2s}
     .course-card:hover{transform:translateY(-3px);border-color:#b9c9e6;box-shadow:0 18px 38px rgba(10,42,105,.12)}
     .course-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
@@ -455,10 +456,12 @@
 
     function tokenMatches(token, words) {
       if (words.includes(token)) return true;
-      if (token.length < 4) return false;
+      // Fuzzy matching is for descriptive words, not short course abbreviations.
+      // This prevents a typo such as "DEMT" from incorrectly matching "DMLT".
+      if (token.length < 5) return false;
       const maxDistance = token.length >= 8 ? 2 : 1;
       return words.some(word =>
-        word.length >= 4 &&
+        word.length >= 5 &&
         Math.abs(word.length - token.length) <= maxDistance &&
         editDistance(token, word) <= maxDistance
       );
